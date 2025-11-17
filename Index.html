@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>40 FEET NEXUS | Hyderabad's Premier Real Estate Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        
+        /* Three.js Canvas */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        
+        /* Scroll animations */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Partner logo animation */
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        .animate-scroll {
+            animation: scroll 30s linear infinite;
+            display: flex;
+        }
+        
+        /* Card hover effects */
+        .property-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            border-color: #3b82f6;
+        }
+        
+        /* Investment bar animation */
+        .investment-bar {
+            height: 40px;
+            border-radius: 8px;
+            transition: width 1.5s ease-in-out;
+            width: 0;
+        }
+        
+        /* Button effects */
+        .glow-button {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .glow-button:hover {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        /* Location card styling */
+        .location-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        .location-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        /* Logo animation */
+        .logo-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 180px;
+            height: 80px;
+            margin: 0 20px;
+            background: white;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .logo-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Quotation styling */
+        .quotation-card {
+            background: white;
+            border-left: 4px solid #3b82f6;
+            border-radius: 0 12px 12px 0;
+            padding: 24px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .quotation-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Search suggestions */
+        .search-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 0 0 12px 12px;
+            border: 1px solid #e2e8f0;
+            border-top: none;
+            z-index: 10;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .search-suggestion-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        
+        .search-suggestion-item:hover {
+            background: #f8fafc;
+        }
+        
+        .search-suggestion-item:last-child {
+            border-bottom: none;
+        }
+        
+        /* Custom scrollbar */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* Hero background */
+        .hero-gradient {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-slate-800">
+    <!-- Three.js Particle Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Navigation Bar -->
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-gradient-to-r from-[#3b82f6] to-[#1e40af] rounded-lg flex items-center justify-center mr-3">
+                        <span class="font-bold text-white text-sm">40</span>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-900">40 FEET NEXUS</h1>
+                        <p class="text-xs text-gray-500">Hyderabad Real Estate</p>
+                    </div>
+                </div>
+                
+                <!-- Navigation Links -->
+                <nav class="hidden md:flex space-x-8 text-sm font-medium text-gray-700">
+                    <a href="#" class="hover:text-blue-600 transition-colors">Buy</a>
+                    <a href="#" class="hover:text-blue-600 transition-colors">Rent</a>
+                    <a href="#" class="hover:text-blue-600 transition-colors">New Projects</a>
+                    <a href="#" class="hover:text-blue-600 transition-colors">Plots/Land</a>
+                    <a href="#" class="hover:text-blue-600 transition-colors">Commercial</a>
+                    <a href="#" class="hover:text-blue-600 transition-colors">Investment Guide</a>
+                </nav>
+                
+                <!-- Profile Section -->
+                <div class="flex items-center space-x-4">
+                    <button class="bg-gray-100 hover:bg-blue-600 hover:text-white text-gray-700 px-4 py-2 rounded-lg transition-all duration-300 glow-button text-sm font-medium">
+                        <i class="fas fa-heart mr-2"></i>Saved
+                    </button>
+                    <div class="relative group">
+                        <button class="flex items-center space-x-2 bg-gray-100 hover:bg-blue-600 hover:text-white text-gray-700 px-4 py-2 rounded-lg transition-all duration-300 glow-button text-sm font-medium">
+                            <i class="fas fa-user"></i>
+                            <span>Account</span>
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-10">
+                            <a href="#" class="block px-4 py-3 text-gray-700 hover:bg-gray-50 transition-colors rounded-t-lg">
+                                <i class="fas fa-user-circle mr-2"></i>My Profile
+                            </a>
+                            <a href="#" class="block px-4 py-3 text-gray-700 hover:bg-gray-50 transition-colors">
+                                <i class="fas fa-home mr-2"></i>My Properties
+                            </a>
+                            <a href="#" class="block px-4 py-3 text-gray-700 hover:bg-gray-50 transition-colors">
+                                <i class="fas fa-cog mr-2"></i>Settings
+                            </a>
+                            <div class="border-t border-gray-200"></div>
+                            <a href="#" class="block px-4 py-3 text-gray-700 hover:bg-gray-50 transition-colors rounded-b-lg">
+                                <i class="fas fa-sign-in-alt mr-2"></i>Login / Register
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-gradient py-16 md:py-24 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto text-center mb-12 fade-in-section">
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+                    <span class="text-white">Find Your Perfect</span>
+                    <span class="text-blue-200">Property in Hyderabad</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-blue-100 max-w-3xl mx-auto">
+                    Hyderabad's Premier Real Estate Platform. Compare 50+ Developers. Make Smarter Investments.
+                </p>
+            </div>
+            
+            <!-- Search Module -->
+            <div class="bg-white rounded-2xl p-6 md:p-8 shadow-2xl fade-in-section max-w-5xl mx-auto">
+                <!-- Quick Filters -->
+                <div class="flex flex-wrap justify-center gap-3 mb-6">
+                    <button class="bg-gray-100 hover:bg-blue-600 hover:text-white text-gray-700 px-5 py-2.5 rounded-lg transition-all duration-300 glow-button font-medium">
+                        Apartments
+                    </button>
+                    <button class="bg-gray-100 hover:bg-blue-600 hover:text-white text-gray-700 px-5 py-2.5 rounded-lg transition-all duration-300 glow-button font-medium">
+                        Villas
+                    </button>
+                    <button class="bg-gray-100 hover:bg-blue-600 hover:text-white text-gray-700 px-5 py-2.5 rounded-lg transition-all duration-300 glow-button font-medium">
+                        Plots
+                    </button>
+                    <button class="bg-gray-100 hover:bg-blue-600 hover:text-white text-gray-700 px-5 py-2.5 rounded-lg transition-all duration-300 glow-button font-medium">
+                        Commercial
+                    </button>
+                </div>
+                
+                <!-- Search Bar -->
+                <div class="mb-6 relative">
+                    <div class="relative">
+                        <input type="text" id="search-input" placeholder="Search by location, project, or developer..." 
+                               class="w-full bg-gray-50 border border-gray-300 rounded-xl py-4 px-6 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <button class="absolute right-2 top-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-all duration-300 glow-button font-medium">
+                            Search
+                        </button>
+                    </div>
+                    <div id="search-suggestions" class="search-suggestions">
+                        <!-- Suggestions will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Price Range -->
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <div class="w-full sm:w-1/2">
+                        <label class="text-sm text-gray-600 mb-2 block">Min Budget</label>
+                        <select class="w-full bg-gray-50 border border-gray-300 rounded-lg p-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option>₹ 50 Lakhs</option>
+                            <option>₹ 75 Lakhs</option>
+                            <option>₹ 1 Crore</option>
+                            <option>₹ 1.5 Crore</option>
+                            <option>₹ 2 Crore</option>
+                        </select>
+                    </div>
+                    <div class="w-full sm:w-1/2">
+                        <label class="text-sm text-gray-600 mb-2 block">Max Budget</label>
+                        <select class="w-full bg-gray-50 border border-gray-300 rounded-lg p-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option>₹ 1 Crore</option>
+                            <option>₹ 1.5 Crore</option>
+                            <option>₹ 2 Crore</option>
+                            <option>₹ 3 Crore</option>
+                            <option>₹ 5 Crore</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Explore Real Estate Options -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-8 text-center fade-in-section">Get Started With Exploring Real Estate Options</h2>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Card 1: Buying a Home -->
+                <div class="property-card bg-white rounded-xl overflow-hidden cursor-pointer">
+                    <img src="https://placehold.co/400x250/f0f9ff/0c4a6e?text=Buying+A+Home" alt="Buying a Home" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl text-gray-800 mb-2">Buying a home</h3>
+                        <p class="text-gray-600">Apartments, land, builder floors, villas and more</p>
+                    </div>
+                </div>
+
+                <!-- Card 2: Renting a home -->
+                <div class="property-card bg-white rounded-xl overflow-hidden cursor-pointer">
+                    <img src="https://placehold.co/400x250/f0fdf4/166534?text=Renting+A+Home" alt="Renting a Home" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl text-gray-800 mb-2">Renting a home</h3>
+                        <p class="text-gray-600">Apartments and more</p>
+                    </div>
+                </div>
+                
+                <!-- Card 3: Sell/Rent your property -->
+                <div class="property-card bg-white rounded-xl overflow-hidden cursor-pointer border-2 border-blue-500">
+                    <div class="relative">
+                        <img src="https://placehold.co/400x250/f0f9ff/0c4a6e?text=Sell+Faster" alt="Sell/Rent" class="w-full h-48 object-cover">
+                        <span class="absolute top-3 right-3 bg-red-600 text-white text-xs font-semibold px-2 py-1 rounded-full">HOT</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl text-blue-600 mb-2">Sell faster at the right price!</h3>
+                        <p class="text-gray-600">Sell/rent your property</p>
+                    </div>
+                </div>
+                
+                <!-- Card 4: Plots/Land -->
+                <div class="property-card bg-white rounded-xl overflow-hidden cursor-pointer">
+                    <img src="https://placehold.co/400x250/fff7ed/7c2d12?text=Plots+%26+Land" alt="Plots/Land" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl text-gray-800 mb-2">Plots/Land</h3>
+                        <p class="text-gray-600">Residential, Agricultural, Industrial</p>
+                    </div>
+                </div>
+
+                 <!-- Card 5: Invest in Real Estate -->
+                <div class="property-card bg-white rounded-xl overflow-hidden cursor-pointer">
+                    <img src="https://placehold.co/400x250/f3f4f6/1f2937?text=Investment+Prop" alt="Invest in Real Estate" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl text-gray-800 mb-2">Invest in Real Estate</h3>
+                        <p class="text-gray-600">High returns on selected properties</p>
+                    </div>
+                </div>
+                
+                <!-- Card 6: Explore Insights -->
+                <div class="property-card bg-white rounded-xl overflow-hidden cursor-pointer">
+                    <img src="https://placehold.co/400x250/f0fdfa/0f766e?text=Explore+Insights" alt="Explore Insights" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-bold text-xl text-gray-800 mb-2">Explore Insights</h3>
+                        <p class="text-gray-600">Research & Data</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Partner Validation -->
+    <section class="py-12 bg-gray-50 border-y border-gray-200 overflow-hidden">
+        <div class="flex animate-scroll">
+            <!-- Duplicate set for seamless loop -->
+            <div class="flex space-x-8 pr-8">
+                <div class="logo-item">
+                    <div class="w-32 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded flex items-center justify-center text-white font-bold text-sm">MY HOME</div>
+                </div>
+                <div class="logo-item">
+                    <div class="w-32 h-12 bg-gradient-to-r from-red-500 to-orange-500 rounded flex items-center justify-center text-white font-bold text-sm">PRESTIGE</div>
+                </div>
+                <div class="logo-item">
+                    <div class="w-32 h-12 bg-gradient-to-r from-green-500 to-teal-500 rounded flex items-center justify-center text-white font-bold text-sm">BBG LAND</div>
+                </div>
+                <div class="logo-item">
+                    <div class="w-32 h-12 bg-gradient-to-r from-yellow-500 to-amber-500 rounded flex items-center justify-center text-black font-bold text-sm">APARNA</div>
+                </div>
+                <div class="logo-item">
+                    <div class="w-32 h-12 bg-gradient-to-r from-indigo-500 to-blue-500 rounded flex items-center justify-center text-white font-bold text-sm">RAHEJA</div>
+                </div>
+                <div class="logo-item">
+                    <div class="w-32 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded flex items-center justify-center text-white font-bold text-sm">LODHA</div>
+                </div>
+                <div class="logo-item">
+                    <div class="w-32 h-12 bg-gradient-to-r from-cyan-500 to-blue-500 rounded flex items-center justify-center text-white font-bold text-sm">GODREJ</div>
+                </div>
+                <div class="logo-item">
+                    <div class="w-32 h-12 bg-gradient-to-r from-emerald-500 to-green-500 rounded flex items-center justify-center text-white font-bold text-sm">SOBHA</div>
+                </div>
+            </div>
+            <div class="flex space-x-8 pr-8">
+                <div class="logo-item">
+                    <div class="w-32 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded flex items-center justify-center text-white font-bold text-sm">MY HOME</div>
+                </div>
+                <div class="logo-item">
+                    <div class="w-32 h-12 bg-gradient-to-r from-red-500 to-orange-500 rounded flex items-center justify-center text-white font-bold text-sm">PRESTIGE</div>
+                </div>
+                <div class="logo-item">
+                    <div class="w-32 h-12 bg-gradient-to-r from-green-500 to-teal-500 rounded flex items-center justify-center text-white font-bold text-sm">BBG LAND</div>
+                </div>
+                <div class="logo-item">
+                    <div class="w-32 h-12 bg-gradient-to-r from-yellow-500 to-amber-500 rounded flex items-center justify-center text-black font-bold text-sm">APARNA</div>
+                </div>
+                <div class="logo-item">
+                    <div class="w-32 h-12 bg-gradient-to-r from-indigo-500 to-blue-500 rounded flex items-center justify-center text-white font-bold text-sm">RAHEJA</div>
+                </div>
+                <div class="logo-item">
+                    <div class="w-32 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded flex items-center justify-center text-white font-bold text-sm">LODHA</div>
+                </div>
+                <div class="logo-item">
+                    <div class="w-32 h-12 bg-gradient-to-r from-cyan-500 to-blue-500 rounded flex items-center justify-center text-white font-bold text-sm">GODREJ</div>
+                </div>
+                <div class="logo-item">
+                    <div class="w-32 h-12 bg-gradient-to-r from-emerald-500 to-green-500 rounded flex items-center justify-center text-white font-bold text-sm">SOBHA</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hyderabad Hotspots Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-4 text-center fade-in-section">Hyderabad Investment Hotspots</h2>
+            <p class="text-lg text-gray-600 text-center max-w-3xl mx-auto mb-12 fade-in-section">
+                Discover the most promising locations in Hyderabad with exceptional growth potential
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Location 1 -->
+                <div class="location-card fade-in-section">
+                    <div class="h-40 bg-gradient-to-r from-blue-500 to-blue-700 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-black/20"></div>
+                        <div class="absolute bottom-4 left-4">
+                            <h3 class="text-xl font-bold text-white">Kokapet</h3>
+                            <p class="text-sm text-blue-100">Financial District</p>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-amber-500 text-gray-900 px-3 py-1 rounded-full text-sm font-bold">
+                            22% Growth
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <p class="text-gray-500 text-sm">Starting from</p>
+                                <h3 class="text-2xl font-bold text-blue-600">₹25,000</h3>
+                                <p class="text-gray-500 text-xs">per sq. yard</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-gray-500 text-sm">ROI Potential</p>
+                                <h3 class="text-xl font-bold text-green-600">18-25%</h3>
+                                <p class="text-gray-500 text-xs">per annum</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-4">Hyderabad's new financial hub with premium residential and commercial developments.</p>
+                        <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg transition-all duration-300 glow-button font-medium">
+                            Explore 42 Properties
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Location 2 -->
+                <div class="location-card fade-in-section">
+                    <div class="h-40 bg-gradient-to-r from-amber-500 to-amber-700 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-black/20"></div>
+                        <div class="absolute bottom-4 left-4">
+                            <h3 class="text-xl font-bold text-white">Gachibowli</h3>
+                            <p class="text-sm text-amber-100">IT Hub</p>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-bold">
+                            18% Growth
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <p class="text-gray-500 text-sm">Starting from</p>
+                                <h3 class="text-2xl font-bold text-blue-600">₹35,000</h3>
+                                <p class="text-gray-500 text-xs">per sq. yard</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-gray-500 text-sm">ROI Potential</p>
+                                <h3 class="text-xl font-bold text-green-600">15-20%</h3>
+                                <p class="text-gray-500 text-xs">per annum</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-4">Established IT corridor with premium residential complexes and commercial spaces.</p>
+                        <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg transition-all duration-300 glow-button font-medium">
+                            Explore 38 Properties
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Location 3 -->
+                <div class="location-card fade-in-section">
+                    <div class="h-40 bg-gradient-to-r from-green-500 to-green-700 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-black/20"></div>
+                        <div class="absolute bottom-4 left-4">
+                            <h3 class="text-xl font-bold text-white">Shadnagar</h3>
+                            <p class="text-sm text-green-100">Growth Corridor</p>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-amber-500 text-gray-900 px-3 py-1 rounded-full text-sm font-bold">
+                            26% Growth
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <p class="text-gray-500 text-sm">Starting from</p>
+                                <h3 class="text-2xl font-bold text-blue-600">₹15,000</h3>
+                                <p class="text-gray-500 text-xs">per sq. yard</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-gray-500 text-sm">ROI Potential</p>
+                                <h3 class="text-xl font-bold text-green-600">20-30%</h3>
+                                <p class="text-gray-500 text-xs">per annum</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-4">Affordable plots with high growth potential near upcoming infrastructure projects.</p>
+                        <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg transition-all duration-300 glow-button font-medium">
+                            Explore 56 Properties
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Location 4 -->
+                <div class="location-card fade-in-section">
+                    <div class="h-40 bg-gradient-to-r from-purple-500 to-purple-700 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-black/20"></div>
+                        <div class="absolute bottom-4 left-4">
+                            <h3 class="text-xl font-bold text-white">Miyapur</h3>
+                            <p class="text-sm text-purple-100">Residential Hub</p>
+                        </div>
+                        <div class="absolute top-4 right-4 bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-bold">
+                            16% Growth
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <p class="text-gray-500 text-sm">Starting from</p>
+                                <h3 class="text-2xl font-bold text-blue-600">₹28,000</h3>
+                                <p class="text-gray-500 text-xs">per sq. yard</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-gray-500 text-sm">ROI Potential</p>
+                                <h3 class="text-xl font-bold text-green-600">12-18%</h3>
+                                <p class="text-gray-500 text-xs">per annum</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-4">Well-established residential area with excellent connectivity and amenities.</p>
+                        <button class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg transition-all duration-300 glow-button font-medium">
+                            Explore 31 Properties
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Popular Tools Section -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-gray-900">Use Popular Tools</h2>
+                <a href="#" class="text-blue-600 font-medium hover:underline">View all Tools</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Tool 1: Budget Calculator -->
+                <div class="bg-white p-6 rounded-xl property-card flex flex-col items-center text-center">
+                    <i class="fa-solid fa-calculator text-4xl text-blue-600 mb-3"></i>
+                    <h3 class="font-bold text-gray-800 mb-2">Budget Calculator</h3>
+                    <p class="text-gray-600 text-sm">Check your affordability range for buying home</p>
+                </div>
+                <!-- Tool 2: EMI Calculator -->
+                <div class="bg-white p-6 rounded-xl property-card flex flex-col items-center text-center">
+                    <i class="fa-solid fa-money-check-dollar text-4xl text-blue-600 mb-3"></i>
+                    <h3 class="font-bold text-gray-800 mb-2">EMI Calculator</h3>
+                    <p class="text-gray-600 text-sm">Calculate your home loan EMI</p>
+                </div>
+                <!-- Tool 3: Loan Eligibility -->
+                <div class="bg-white p-6 rounded-xl property-card flex flex-col items-center text-center">
+                    <i class="fa-solid fa-house-chimney-crack text-4xl text-blue-600 mb-3"></i>
+                    <h3 class="font-bold text-gray-800 mb-2">Loan Eligibility</h3>
+                    <p class="text-gray-600 text-sm">See what you can borrow for your home</p>
+                </div>
+                <!-- Tool 4: Area Converter -->
+                <div class="bg-white p-6 rounded-xl property-card flex flex-col items-center text-center">
+                    <i class="fa-solid fa-ruler-combined text-4xl text-blue-600 mb-3"></i>
+                    <h3 class="font-bold text-gray-800 mb-2">Area Converter</h3>
+                    <p class="text-gray-600 text-sm">Convert one area into any other easily</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Properties Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-8 text-center fade-in-section">Featured Properties</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Property Card 1 -->
+                <div class="property-card bg-white rounded-xl overflow-hidden fade-in-section">
+                    <div class="h-48 bg-gradient-to-r from-blue-500 to-blue-700 relative">
+                        <div class="absolute top-4 right-4 bg-amber-500 text-gray-900 px-3 py-1 rounded-full text-sm font-bold">
+                            RERA Approved
+                        </div>
+                        <div class="absolute bottom-4 left-4">
+                            <span class="bg-green-600 text-white px-2 py-1 rounded text-sm">Ready to Move</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-2xl font-bold text-blue-600">₹2.8 Cr</h3>
+                                <p class="text-gray-600">3 BHK Luxury Apartment</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-gray-600 text-sm">Kokapet</p>
+                                <p class="text-green-600 text-sm font-medium">22% Growth Area</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-800 font-medium mb-2">My Home Avatar</p>
+                        <p class="text-gray-600 text-sm mb-4">2,250 sq.ft. • 3 Bath • 2 Balcony</p>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="text-gray-600 text-sm">Price per sq.ft.</p>
+                                <p class="text-gray-800 font-medium">₹12,444</p>
+                            </div>
+                            <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-all duration-300 glow-button text-sm font-medium">
+                                View Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Property Card 2 -->
+                <div class="property-card bg-white rounded-xl overflow-hidden fade-in-section">
+                    <div class="h-48 bg-gradient-to-r from-amber-500 to-amber-700 relative">
+                        <div class="absolute top-4 right-4 bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-bold">
+                            Under Construction
+                        </div>
+                        <div class="absolute bottom-4 left-4">
+                            <span class="bg-orange-600 text-white px-2 py-1 rounded text-sm">Launch Offer</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-2xl font-bold text-blue-600">₹5.2 Cr</h3>
+                                <p class="text-gray-600">4 BHK Villa</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-gray-600 text-sm">Gachibowli</p>
+                                <p class="text-green-600 text-sm font-medium">18% Growth Area</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-800 font-medium mb-2">Prestige Golfshire</p>
+                        <p class="text-gray-600 text-sm mb-4">4,500 sq.ft. • 4 Bath • Private Garden</p>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="text-gray-600 text-sm">Price per sq.ft.</p>
+                                <p class="text-gray-800 font-medium">₹11,555</p>
+                            </div>
+                            <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-all duration-300 glow-button text-sm font-medium">
+                                View Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Property Card 3 -->
+                <div class="property-card bg-white rounded-xl overflow-hidden fade-in-section">
+                    <div class="h-48 bg-gradient-to-r from-green-500 to-green-700 relative">
+                        <div class="absolute top-4 right-4 bg-amber-500 text-gray-900 px-3 py-1 rounded-full text-sm font-bold">
+                            RERA Approved
+                        </div>
+                        <div class="absolute bottom-4 left-4">
+                            <span class="bg-green-600 text-white px-2 py-1 rounded text-sm">Clear Title</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <h3 class="text-2xl font-bold text-blue-600">₹1.2 Cr</h3>
+                                <p class="text-gray-600">Plot for Sale</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-gray-600 text-sm">Shadnagar</p>
+                                <p class="text-green-600 text-sm font-medium">26% Growth Area</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-800 font-medium mb-2">BBG Ventures</p>
+                        <p class="text-gray-600 text-sm mb-4">500 sq.yd. • HMDA Approved • Corner Plot</p>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="text-gray-600 text-sm">Price per sq.yd.</p>
+                                <p class="text-gray-800 font-medium">₹24,000</p>
+                            </div>
+                            <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-all duration-300 glow-button text-sm font-medium">
+                                View Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12 fade-in-section">
+                <button class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-medium transition-all duration-300 glow-button">
+                    View All 247 Properties
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- The Wealth Nexus Section -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-4 text-center fade-in-section">The Wealth Nexus</h2>
+            <p class="text-lg text-gray-600 text-center max-w-3xl mx-auto mb-12 fade-in-section">
+                Compare 10-Year Investment Performance Across Asset Classes. Real Estate Consistently Outperforms.
+            </p>
+            
+            <div class="max-w-4xl mx-auto space-y-8">
+                <!-- Real Estate Bar -->
+                <div class="fade-in-section">
+                    <div class="flex justify-between mb-2">
+                        <span class="font-medium text-gray-800">Real Estate</span>
+                        <span class="text-blue-600 font-bold">17% CAGR</span>
+                    </div>
+                    <div class="investment-bar bg-gradient-to-r from-blue-500 to-blue-700" data-percentage="85"></div>
+                    <p class="text-gray-600 text-sm mt-2">Low Risk, High Tangible Asset Value</p>
+                </div>
+                
+                <!-- Stocks Bar -->
+                <div class="fade-in-section">
+                    <div class="flex justify-between mb-2">
+                        <span class="font-medium text-gray-800">Stocks/Equity</span>
+                        <span class="text-red-600 font-bold">12% CAGR</span>
+                    </div>
+                    <div class="investment-bar bg-gradient-to-r from-red-500 to-red-700" data-percentage="60"></div>
+                    <p class="text-gray-600 text-sm mt-2">High Volatility, Market Dependent</p>
+                </div>
+                
+                <!-- Mutual Funds Bar -->
+                <div class="fade-in-section">
+                    <div class="flex justify-between mb-2">
+                        <span class="font-medium text-gray-800">Mutual Funds</span>
+                        <span class="text-purple-600 font-bold">13% CAGR</span>
+                    </div>
+                    <div class="investment-bar bg-gradient-to-r from-purple-500 to-purple-700" data-percentage="65"></div>
+                    <p class="text-gray-600 text-sm mt-2">Moderate Risk, Professional Management</p>
+                </div>
+                
+                <!-- Gold Bar -->
+                <div class="fade-in-section">
+                    <div class="flex justify-between mb-2">
+                        <span class="font-medium text-gray-800">Gold</span>
+                        <span class="text-amber-600 font-bold">8% CAGR</span>
+                    </div>
+                    <div class="investment-bar bg-gradient-to-r from-amber-500 to-amber-700" data-percentage="40"></div>
+                    <p class="text-gray-600 text-sm mt-2">Inflation Hedge, Lower Growth</p>
+                </div>
+            </div>
+            
+            <div class="mt-12 bg-white rounded-2xl p-8 border border-gray-200 fade-in-section">
+                <h3 class="text-2xl font-bold mb-6 text-center text-gray-900">Why Hyderabad Real Estate?</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="text-center p-4">
+                        <div class="text-blue-600 text-4xl font-bold mb-2">24%</div>
+                        <p class="text-gray-600">Average Appreciation in Prime Locations (2020-2023)</p>
+                    </div>
+                    <div class="text-center p-4">
+                        <div class="text-blue-600 text-4xl font-bold mb-2">₹7.2L Cr</div>
+                        <p class="text-gray-600">Infrastructure Investment in Hyderabad (Next 5 Years)</p>
+                    </div>
+                    <div class="text-center p-4">
+                        <div class="text-blue-600 text-4xl font-bold mb-2">#2</div>
+                        <p class="text-gray-600">Rank in India for Real Estate Investment Returns</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Post Property CTA Section -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-blue-50 rounded-2xl p-8 md:p-12 flex flex-col md:flex-row space-y-8 md:space-y-0 md:space-x-12">
+                <!-- Left Side: Benefits -->
+                <div class="md:w-1/2">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <i class="fa-solid fa-house-chimney text-4xl text-blue-600"></i>
+                        <h3 class="text-2xl font-bold text-gray-900">Do you have a property to sell or rent?</h3>
+                    </div>
+                    <p class="text-gray-600 mb-6">List your property on 40 FEET NEXUS and reach thousands of potential buyers and tenants.</p>
+                    
+                    <!-- Benefits List -->
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <i class="fa-solid fa-check text-green-500 mr-3"></i>
+                            <p class="text-gray-700">Reach genuine buyers & tenants</p>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fa-solid fa-check text-green-500 mr-3"></i>
+                            <p class="text-gray-700">Get the right price for your property</p>
+                        </div>
+                        <div class="flex items-center">
+                            <i class="fa-solid fa-check text-green-500 mr-3"></i>
+                            <p class="text-gray-700">Professional photography & listing assistance</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side: CTA -->
+                <div class="md:w-1/2 bg-blue-600 rounded-xl p-6 flex flex-col items-center justify-center text-center">
+                    <h3 class="text-2xl font-bold text-white mb-2">Post Your Property Today!</h3>
+                    <p class="text-blue-100 mb-6">Join thousands of satisfied property owners</p>
+                    <button class="bg-white text-blue-600 py-3 px-8 rounded-lg font-bold hover:bg-blue-50 transition duration-150 shadow-md">
+                        Post Property for FREE
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mobile App Download -->
+    <section class="py-16 bg-gray-900 text-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div class="md:w-1/2 mb-8 md:mb-0">
+                    <h2 class="text-3xl font-bold mb-4">Download 40 FEET NEXUS Mobile App</h2>
+                    <p class="text-gray-300 mb-6">and never miss out any update</p>
+                    <ul class="space-y-3 text-gray-300 mb-8">
+                        <li><i class="fa-solid fa-check text-green-400 mr-2"></i> Get instant alerts for new properties matching your criteria</li>
+                        <li><i class="fa-solid fa-check text-green-400 mr-2"></i> Manage your property listings with ease</li>
+                        <li><i class="fa-solid fa-check text-green-400 mr-2"></i> Access exclusive deals and insights</li>
+                    </ul>
+                    <div class="flex space-x-4">
+                        <a href="#"><img src="https://placehold.co/150x45/ffffff/3b82f6?text=GET+IT+ON+Google+Play" alt="Google Play" class="h-12 rounded-lg"></a>
+                        <a href="#"><img src="https://placehold.co/150x45/ffffff/3b82f6?text=Download+on+the+App+Store" alt="App Store" class="h-12 rounded-lg"></a>
+                    </div>
+                </div>
+                <div class="md:w-1/3 flex justify-center relative">
+                    <img src="https://placehold.co/200x300/1e293b/3b82f6?text=Mobile+App+Screen" alt="Mobile App Screen" class="w-48 rounded-xl shadow-2xl">
+                    <span class="absolute bottom-0 right-0 bg-blue-600 text-white text-xs font-semibold px-3 py-1 rounded-full shadow-md">+50K Downloads</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
+                <!-- Column 1: 40 FEET NEXUS -->
+                <div>
+                    <h4 class="font-bold mb-4 text-blue-400 text-base">40 FEET NEXUS</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-blue-300 transition">About us</a></li>
+                        <li><a href="#" class="hover:text-blue-300 transition">Mobile Apps</a></li>
+                        <li><a href="#" class="hover:text-blue-300 transition">Our Services</a></li>
+                        <li><a href="#" class="hover:text-blue-300 transition">Price Trends</a></li>
+                        <li><a href="#" class="hover:text-blue-300 transition">Post Your Property</a></li>
+                    </ul>
+                </div>
+                <!-- Column 2: Company -->
+                <div>
+                    <h4 class="font-bold mb-4 text-blue-400 text-base">Company</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-blue-300 transition">Careers with us</a></li>
+                        <li><a href="#" class="hover:text-blue-300 transition">Contact us</a></li>
+                        <li><a href="#" class="hover:text-blue-300 transition">Terms & Conditions</a></li>
+                        <li><a href="#" class="hover:text-blue-300 transition">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-blue-300 transition">Feedback</a></li>
+                    </ul>
+                </div>
+                <!-- Column 3: Popular Locations -->
+                <div>
+                    <h4 class="font-bold mb-4 text-blue-400 text-base">Popular Locations</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-blue-300 transition">Properties in Kokapet</a></li>
+                        <li><a href="#" class="hover:text-blue-300 transition">Properties in Gachibowli</a></li>
+                        <li><a href="#" class="hover:text-blue-300 transition">Properties in Shadnagar</a></li>
+                        <li><a href="#" class="hover:text-blue-300 transition">Properties in Miyapur</a></li>
+                        <li><a href="#" class="hover:text-blue-300 transition">Properties in HITEC City</a></li>
+                    </ul>
+                </div>
+                <!-- Column 4: Contact -->
+                <div>
+                    <h4 class="font-bold mb-4 text-blue-400 text-base">Contact Us</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li class="flex items-center">
+                            <i class="fas fa-phone mr-2 text-blue-400"></i>
+                            +91 98765 43210
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope mr-2 text-blue-400"></i>
+                            info@40feetnexus.com
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt mr-2 text-blue-400 mt-1"></i>
+                            Hyderabad, Telangana
+                        </li>
+                    </ul>
+                    <div class="flex space-x-4 mt-4">
+                        <a href="#" class="text-xl hover:text-blue-300 transition"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" class="text-xl hover:text-blue-300 transition"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#" class="text-xl hover:text-blue-300 transition"><i class="fa-brands fa-linkedin-in"></i></a>
+                        <a href="#" class="text-xl hover:text-blue-300 transition"><i class="fa-brands fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>© 2023 40 FEET NEXUS. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Three.js Particle System
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up Three.js scene
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const canvas = document.getElementById('particle-canvas');
+            const renderer = new THREE.WebGLRenderer({
+                canvas: canvas,
+                alpha: true,
+                antialias: true
+            });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            
+            // Create particles
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 1000;
+            
+            const posArray = new Float32Array(particlesCount * 3);
+            const colorArray = new Float32Array(particlesCount * 3);
+            
+            for(let i = 0; i < particlesCount * 3; i += 3) {
+                posArray[i] = (Math.random() - 0.5) * 10;
+                posArray[i+1] = (Math.random() - 0.5) * 10;
+                posArray[i+2] = (Math.random() - 0.5) * 10;
+                
+                // Create color variation (blue, white)
+                const colorChoice = Math.random();
+                if(colorChoice < 0.7) {
+                    // Blue
+                    colorArray[i] = 0.2 + Math.random() * 0.3;   // R
+                    colorArray[i+1] = 0.4 + Math.random() * 0.4; // G
+                    colorArray[i+2] = 0.8 + Math.random() * 0.2; // B
+                } else {
+                    // White
+                    colorArray[i] = 0.8 + Math.random() * 0.2;   // R
+                    colorArray[i+1] = 0.8 + Math.random() * 0.2; // G
+                    colorArray[i+2] = 0.9 + Math.random() * 0.1; // B
+                }
+            }
+            
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+            
+            // Particles material
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.03,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.6
+            });
+            
+            // Particles mesh
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+            
+            camera.position.z = 3;
+            
+            // Mouse movement effect
+            let mouseX = 0;
+            let mouseY = 0;
+            
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+            });
+            
+            // Animation
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                particlesMesh.rotation.y += 0.001;
+                particlesMesh.rotation.x += 0.0005;
+                
+                // Subtle mouse follow effect
+                camera.position.x += (mouseX * 0.2 - camera.position.x) * 0.05;
+                camera.position.y += (mouseY * 0.2 - camera.position.y) * 0.05;
+                camera.lookAt(scene.position);
+                
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+            
+            // Scroll animations
+            const fadeInSections = document.querySelectorAll('.fade-in-section');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+            
+            fadeInSections.forEach(section => {
+                observer.observe(section);
+            });
+            
+            // Animate investment bars
+            const investmentBars = document.querySelectorAll('.investment-bar');
+            
+            const barObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const percentage = entry.target.getAttribute('data-percentage');
+                        entry.target.style.width = `${percentage}%`;
+                    }
+                });
+            }, {
+                threshold: 0.5
+            });
+            
+            investmentBars.forEach(bar => {
+                barObserver.observe(bar);
+            });
+            
+            // Search Suggestions
+            const searchInput = document.getElementById('search-input');
+            const searchSuggestions = document.getElementById('search-suggestions');
+            
+            const locations = [
+                "Kokapet", "Gachibowli", "Shadnagar", "Miyapur", "HITEC City", "Financial District", 
+                "Nanakramguda", "Kondapur", "Madhapur", "Jubilee Hills", "Banjara Hills", 
+                "Manikonda", "Narsingi", "Tellapur", "Mokila", "Adibatla", "Pocharam"
+            ];
+            
+            const developers = [
+                "My Home Group", "Prestige Group", "BBG Land", "Aparna Constructions", 
+                "Raheja Developers", "Lodha Group", "Godrej Properties", "Sobha Limited", 
+                "Brigade Group", "DLF Limited", "Mantri Developers", "Salarpuria Sattva"
+            ];
+            
+            const propertyTypes = [
+                "3 BHK Flats", "4 BHK Villas", "Plots", "Farm Lands", "Commercial Spaces", 
+                "Penthouse", "Studio Apartments", "Gated Community"
+            ];
+            
+            searchInput.addEventListener('focus', showSuggestions);
+            searchInput.addEventListener('input', showSuggestions);
+            
+            function showSuggestions() {
+                const query = searchInput.value.toLowerCase();
+                if (query.length < 2) {
+                    searchSuggestions.style.display = 'none';
+                    return;
+                }
+                
+                let suggestions = [];
+                
+                // Filter locations
+                locations.forEach(location => {
+                    if (location.toLowerCase().includes(query)) {
+                        suggestions.push({text: location, type: 'location'});
+                    }
+                });
+                
+                // Filter developers
+                developers.forEach(developer => {
+                    if (developer.toLowerCase().includes(query)) {
+                        suggestions.push({text: developer, type: 'developer'});
+                    }
+                });
+                
+                // Filter property types
+                propertyTypes.forEach(type => {
+                    if (type.toLowerCase().includes(query)) {
+                        suggestions.push({text: type, type: 'property'});
+                    }
+                });
+                
+                // Limit to 8 suggestions
+                suggestions = suggestions.slice(0, 8);
+                
+                if (suggestions.length > 0) {
+                    let html = '';
+                    suggestions.forEach(suggestion => {
+                        let icon = '';
+                        if (suggestion.type === 'location') {
+                            icon = '<i class="fas fa-map-marker-alt text-blue-500 mr-2"></i>';
+                        } else if (suggestion.type === 'developer') {
+                            icon = '<i class="fas fa-building text-amber-500 mr-2"></i>';
+                        } else {
+                            icon = '<i class="fas fa-home text-green-500 mr-2"></i>';
+                        }
+                        
+                        html += `
+                            <div class="search-suggestion-item" data-value="${suggestion.text}">
+                                ${icon}${suggestion.text}
+                            </div>
+                        `;
+                    });
+                    
+                    searchSuggestions.innerHTML = html;
+                    searchSuggestions.style.display = 'block';
+                    
+                    // Add click event to suggestions
+                    document.querySelectorAll('.search-suggestion-item').forEach(item => {
+                        item.addEventListener('click', function() {
+                            searchInput.value = this.getAttribute('data-value');
+                            searchSuggestions.style.display = 'none';
+                        });
+                    });
+                } else {
+                    searchSuggestions.style.display = 'none';
+                }
+            }
+            
+            // Hide suggestions when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!searchInput.contains(e.target) && !searchSuggestions.contains(e.target)) {
+                    searchSuggestions.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
